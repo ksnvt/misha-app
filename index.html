@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Дыши</title>
+    <style>
+        :root {
+            --bg: #090b10;
+            --card-bg: rgba(25, 30, 45, 0.6);
+            --accent: #3a7afe;
+            --accent-glow: rgba(58, 122, 254, 0.4);
+            --text-main: #ffffff;
+            --text-muted: #8b92a5;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg);
+            background-image: radial-gradient(circle at 50% 0%, #15224c 0%, var(--bg) 60%);
+            color: var(--text-main);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transition: background 0.5s ease;
+        }
+
+        /* Экраны */
+        .screen {
+            display: none;
+            flex-direction: column;
+            height: 100%;
+            padding: 20px;
+            animation: fadeIn 0.4s ease-out;
+            overflow-y: auto;
+        }
+        .screen.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Главный экран */
+        #home {
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .counter-container {
+            margin-bottom: 20px;
+            margin-top: 10px;
+        }
+        .days {
+            font-size: 90px;
+            font-weight: 200;
+            line-height: 1;
+            background: linear-gradient(135deg, #ffffff, #a4b9ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 30px rgba(255,255,255,0.1);
+        }
+        .days-label {
+            font-size: 20px;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 600;
+            margin-top: 5px;
+        }
+
+        /* Кнопки */
+        .btn {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 18px 24px;
+            border-radius: 20px;
+            font-size: 18px;
+            font-weight: 600;
+            width: 100%;
+            max-width: 350px;
+            box-shadow: 0 8px 25px var(--accent-glow);
+            transition: transform 0.2s, box-shadow 0.2s;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+        .btn:active {
+            transform: scale(0.96);
+        }
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: none;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin-top: 10px;
+            font-size: 16px;
+            padding: 15px;
+        }
+
+        /* Экран выбора триггера */
+        .header-text {
+            text-align: center;
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            margin-top: 10px;
+        }
+
+        .triggers-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding-bottom: 20px;
+        }
+
+        .trigger-card {
+            background: var(--card-bg);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 16px;
+            border-radius: 18px;
+            font-size: 16px;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            transition: background 0.2s, border-color 0.2s;
+        }
+        .trigger-card:active {
+            background: rgba(58, 122, 254, 0.2);
+            border-color: var(--accent);
+        }
+        .trigger-icon {
+            margin-right: 15px;
+            font-size: 20px;
+        }
+
+        /* Экран поддержки */
+        #support {
+            justify-content: space-between;
+        }
+        .bubble {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            border-bottom-left-radius: 5px;
+            padding: 20px;
+            font-size: 17px;
+            line-height: 1.5;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        .anchors-list {
+            list-style: none;
+            padding: 0;
+            margin: 15px 0;
+            color: #ffb4b4;
+            font-size: 15px;
+        }
+        .anchors-list li {
+            margin-bottom: 8px;
+            display: flex;
+            align-items: flex-start;
+        }
+        .anchors-list li::before {
+            content: "•";
+            color: var(--accent);
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        /* Маскот Миша */
+        .mascot-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 20px 0;
+            position: relative;
+        }
+        .mascot {
+            width: 140px;
+            height: 140px;
+            animation: float 4s ease-in-out infinite;
+            filter: drop-shadow(0 10px 20px rgba(58, 122, 254, 0.3));
+        }
+        
+        /* Анимация парения */
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-12px); }
+            100% { transform: translateY(0px); }
+        }
+
+        /* Анимация прыжка при отвлечении */
+        .jump {
+            animation: jumpAnim 0.5s ease;
+        }
+        @keyframes jumpAnim {
+            0% { transform: scale(1) translateY(0); }
+            30% { transform: scale(1.1) translateY(-20px); }
+            50% { transform: scale(1.1) translateY(0); }
+            100% { transform: scale(1) translateY(0); }
+        }
+
+        /* Дневник */
+        .diary-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .diary-item {
+            background: var(--card-bg);
+            padding: 15px;
+            border-radius: 15px;
+            border-left: 4px solid var(--accent);
+        }
+        .diary-date {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 5px;
+        }
+        .diary-trigger {
+            font-weight: 600;
+            font-size: 16px;
+        }
+        .diary-status {
+            font-size: 14px;
+            color: #a4b9ff;
+            margin-top: 5px;
+        }
+
+        /* Кнопка назад */
+        .back-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 16px;
+            cursor: pointer;
+            padding: 10px 0;
+            align-self: flex-start;
+            margin-bottom: 10px;
+        }
+        
+        .nav-bar {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            max-width: 350px;
+            margin-top: auto;
+            padding-bottom: 20px;
+        }
+        .nav-bar button {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        /* Скрываем скроллбар */
+        ::-webkit-scrollbar { width: 0px; background: transparent; }
+    </style>
+</head>
+<body>
+
+    <!-- ЭКРАН 1: ГЛАВНЫЙ -->
+    <div id="home" class="screen active">
+        <div class="mascot-container">
+            <!-- SVG Маскот (Голубой пушистик) -->
+            <svg class="mascot" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <!-- Уши -->
+                <ellipse cx="20" cy="30" rx="10" ry="25" fill="#4a90e2" transform="rotate(-30 20 30)" />
+                <ellipse cx="80" cy="30" rx="10" ry="25" fill="#4a90e2" transform="rotate(30 80 30)" />
+                <ellipse cx="20" cy="30" rx="5" ry="15" fill="#87ceeb" transform="rotate(-30 20 30)" />
+                <ellipse cx="80" cy="30" rx="5" ry="15" fill="#87ceeb" transform="rotate(30 80 30)" />
+                <!-- Тело -->
+                <ellipse cx="50" cy="65" rx="35" ry="30" fill="#4a90e2" />
+                <!-- Голова -->
+                <circle cx="50" cy="45" r="30" fill="#4a90e2" />
+                <!-- Глаза (белки) -->
+                <ellipse cx="35" cy="42" rx="10" ry="12" fill="#ffffff" />
+                <ellipse cx="65" cy="42" rx="10" ry="12" fill="#ffffff" />
+                <!-- Зрачки -->
+                <circle cx="35" cy="42" r="5" fill="#111" />
+                <circle cx="65" cy="42" r="5" fill="#111" />
+                <!-- Блики -->
+                <circle cx="33" cy="40" r="2" fill="#ffffff" />
+                <circle cx="63" cy="40" r="2" fill="#ffffff" />
+                <!-- Нос -->
+                <ellipse cx="50" cy="52" rx="6" ry="4" fill="#1c3d6e" />
+                <!-- Улыбка -->
+                <path d="M 42 58 Q 50 65 58 58" stroke="#1c3d6e" stroke-width="2" fill="none" stroke-linecap="round"/>
+                <!-- Румянец -->
+                <ellipse cx="25" cy="50" rx="5" ry="3" fill="#ff99cc" opacity="0.6" />
+                <ellipse cx="75" cy="50" rx="5" ry="3" fill="#ff99cc" opacity="0.6" />
+            </svg>
+        </div>
+        
+        <div class="counter-container">
+            <div class="days" id="days-count">0</div>
+            <div class="days-label">дней свободы</div>
+        </div>
+        <div style="color: var(--text-muted); font-size: 14px; margin-bottom: 30px; text-align: center;" id="bio-progress">
+            Твой организм начинает очищаться
+        </div>
+
+        <button class="btn" onclick="goTo('triggers')">Меня тянет...</button>
+        
+        <div class="nav-bar">
+            <button onclick="goTo('diary')">📖 Дневник</button>
+            <button onclick="resetApp()" style="color: #ff6b6b;">Сбросить прогресс</button>
+        </div>
+    </div>
+
+    <!-- ЭКРАН 2: ТРИГГЕРЫ -->
+    <div id="triggers" class="screen">
+        <button class="back-btn" onclick="goTo('home')">← Назад</button>
+        <div class="header-text">Что сейчас происходит?<br><span style="font-size: 14px; color: var(--text-muted); font-weight: normal;">Миша рядом, чтобы поддержать.</span></div>
+        
+        <div class="triggers-grid">
+            <div class="trigger-card" onclick="handleTrigger('Стресс / ругают')"><span class="trigger-icon">🔥</span> Стресс / меня ругают</div>
+            <div class="trigger-card" onclick="handleTrigger('Провал / неудача')"><span class="trigger-icon">😔</span> Провал / неудача</div>
+            <div class="trigger-card" onclick="handleTrigger('Увидела, как курят')"><span class="trigger-icon">📱</span> TikTok / вижу, как курят</div>
+            <div class="trigger-card" onclick="handleTrigger('Скучно')"><span class="trigger-icon">😴</span> Скучно / нечем заняться</div>
+            <div class="trigger-card" onclick="handleTrigger('Привычка')"><span class="trigger-icon">🍽️</span> Привычка (после еды, на улице)</div>
+            <div class="trigger-card" onclick="handleTrigger('Ай, пофиг')"><span class="trigger-icon">😶‍🌫️</span> Ай, пофиг, всё достало</div>
+        </div>
+    </div>
+
+    <!-- ЭКРАН 3: ПОДДЕРЖКА -->
+    <div id="support" class="screen">
+        <button class="back-btn" onclick="goTo('home')">← Я справился(ась)</button>
+        
+        <div>
+            <div class="mascot-container">
+                 <svg class="mascot" id="support-mascot" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                    <ellipse cx="20" cy="30" rx="10" ry="25" fill="#4a90e2" transform="rotate(-30 20 30)" />
+                    <ellipse cx="80" cy="30" rx="10" ry="25" fill="#4a90e2" transform="rotate(30 80 30)" />
+                    <ellipse cx="50" cy="65" rx="35" ry="30" fill="#4a90e2" />
+                    <circle cx="50" cy="45" r="30" fill="#4a90e2" />
+                    <!-- Грустные глаза -->
+                    <ellipse cx="35" cy="42" rx="10" ry="10" fill="#ffffff" />
+                    <ellipse cx="65" cy="42" rx="10" ry="10" fill="#ffffff" />
+                    <circle cx="35" cy="44" r="5" fill="#111" />
+                    <circle cx="65" cy="44" r="5" fill="#111" />
+                    <circle cx="33" cy="42" r="2" fill="#ffffff" />
+                    <circle cx="63" cy="42" r="2" fill="#ffffff" />
+                    <ellipse cx="50" cy="52" rx="6" ry="4" fill="#1c3d6e" />
+                    <!-- Грустный рот -->
+                    <path d="M 42 60 Q 50 55 58 60" stroke="#1c3d6e" stroke-width="2" fill="none" stroke-linecap="round"/>
+                </svg>
+            </div>
+
+            <div class="bubble" id="support-text">
+                Привет. Я рядом. Давай переждем это вместе.
+            </div>
+        </div>
+
+        <div style="padding-bottom: 20px;">
+            <button class="btn" id="distract-btn" onclick="distractMe()">✨ Отвлеки меня</button>
+            <button class="btn btn-secondary" onclick="logCraving()">Всё ещё хочу (записать в дневник)</button>
+        </div>
+    </div>
+
+    <!-- ЭКРАН 4: ДНЕВНИК -->
+    <div id="diary" class="screen">
+        <button class="back-btn" onclick="goTo('home')">← На главную</button>
+        <div class="header-text">Твой дневник</div>
+        
+        <div style="margin-bottom: 20px;">
+            <h3 style="font-size: 16px; color: var(--text-muted); margin-bottom: 10px;">Биологический прогресс:</h3>
+            <div style="background: var(--card-bg); padding: 15px; border-radius: 15px; font-size: 14px; line-height: 1.6;">
+                <div id="bio-list"></div>
+            </div>
+        </div>
+
+        <h3 style="font-size: 16px; color: var(--text-muted); margin-bottom: 10px;">История тяги:</h3>
+        <div class="diary-list" id="diary-list">
+            <div style="color: var(--text-muted); font-size: 14px;">Пока пусто. Это нормально.</div>
+        </div>
+    </div>
+
+    <script>
+        // --- ИНИЦИАЛИЗАЦИЯ И ХРАНЕНИЕ ---
+        let startDate = localStorage.getItem('misha_startDate');
+        if (!startDate) {
+            startDate = new Date().getTime();
+            localStorage.setItem('misha_startDate', startDate);
+        }
+
+        let diaryEntries = JSON.parse(localStorage.getItem('misha_diary')) || [];
+
+        // --- НАВИГАЦИЯ ---
+        function goTo(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+            
+            if (screenId === 'diary') {
+                renderDiary();
+            }
+        }
+
+        // --- СЧЕТЧИК ---
+        function updateCounter() {
+            const now = new Date().getTime();
+            const diff = now - startDate;
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            document.getElementById('days-count').innerText = days;
+
+            // Биологический прогресс на главной
+            let bioText = "Твой организм начинает очищаться";
+            if (days > 0) bioText = "Угарный газ выведен из крови";
+            if (days > 1) bioText = "Вкус и запах возвращаются";
+            if (days > 3) bioText = "Никотин полностью вышел";
+            if (days > 14) bioText = "Дыхание становится легче";
+            if (days > 30) bioText = "Лёгкие восстанавливаются";
+            if (days > 90) bioText = "Риск для сердца снижен";
+            
+            document.getElementById('bio-progress').innerText = bioText;
+
+            renderBioList(days);
+        }
+        setInterval(updateCounter, 60000); // Обновление раз в минуту
+        updateCounter();
+
+        // --- ЛОГИКА ТРИГГЕРОВ И ПОДДЕРЖКИ ---
+        let currentTrigger = "";
+
+        function handleTrigger(triggerName) {
+            currentTrigger = triggerName;
+            const supportText = document.getElementById('support-text');
+            const mascot = document.getElementById('support-mascot');
+            
+            // Возвращаем грустное лицо маскота
+            mascot.classList.remove('jump');
+
+            // Твой личный якорь (из нашего диалога)
+            let anchorHtml = `
+                <div>Помнишь, как было в прошлый раз?</div>
+                <ul class="anchors-list">
+                    <li>Тебя тошнило от еды</li>
+                    <li>Вернулась тревога, которая уже проходила</li>
+                    <li>Постоянный сладкий привкус во рту</li>
+                </ul>
+                <div>Ты не хочешь туда обратно. Давай отвлечемся?</div>
+            `;
+
+            if (triggerName === 'Стресс / ругают') {
+                supportText.innerHTML = `Я понимаю, это тяжело, когда на тебя давят. Но вейп не решит проблему, он только добавит тревоги.<br><br>${anchorHtml}`;
+            } else if (triggerName === 'Ай, пофиг') {
+                supportText.innerHTML = `Окей. Ты устала, это нормально. Не надо быть героем прямо сейчас. Просто нажми кнопку ниже и попробуй переключиться. Без давления.<br><br>${anchorHtml}`;
+            } else {
+                supportText.innerHTML = `Я рядом. Давай не будем поддаваться импульсу.<br><br>${anchorHtml}`;
+            }
+
+            goTo('support');
+        }
+
+        // --- ОТВЛЕЧЕНИЕ ---
+        const distractions = [
+            "Встань и выпей стакан холодной воды.",
+            "Помой посуду или протри стол. Занятые руки — спокойная голова.",
+            "Выйди на улицу на 2 минуты, посмотри на людей.",
+            "Открой окно и просто подыши свежим воздухом.",
+            "Залипни в телефон на 5 минут — посмотри мемы или поиграй.",
+            "Убери 3 вещи на свои места.",
+            "Потянись всем телом и сделай 5 глубоких вдохов.",
+            "Умойся холодной водой."
+        ];
+
+        function distractMe() {
+            const mascot = document.getElementById('support-mascot');
+            const textBox = document.getElementById('support-text');
+            const btn = document.getElementById('distract-btn');
+
+            // Анимация прыжка
+            mascot.classList.add('jump');
+            setTimeout(() => mascot.classList.remove('jump'), 500);
+
+            // Выбор случайного действия
+            const randomAction = distractions[Math.floor(Math.random() * distractions.length)];
+            
+            // Меняем текст в пузыре
+            textBox.innerHTML = `<strong style="color: var(--accent);">Попробуй прямо сейчас:</strong><br><br>${randomAction}`;
+            
+            // Меняем кнопку (чтобы можно было нажать еще раз)
+            btn.innerText = "Дай другое действие";
+        }
+
+        // --- ДНЕВНИК ---
+        function logCraving() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+            const dateString = now.toLocaleDateString();
+            
+            const entry = {
+                date: dateString,
+                time: timeString,
+                trigger: currentTrigger,
+                status: "Была тяга, но я справилась!"
+            };
+
+            diaryEntries.unshift(entry); // Добавляем в начало
+            localStorage.setItem('misha_diary', JSON.stringify(diaryEntries));
+            
+            alert("Записано! Ты молодец, что пережила это.");
+            goTo('home');
+        }
+
+        function renderDiary() {
+            const list = document.getElementById('diary-list');
+            if (diaryEntries.length === 0) {
+                list.innerHTML = '<div style="color: var(--text-muted); font-size: 14px;">Пока пусто. Это нормально.</div>';
+                return;
+            }
+
+            list.innerHTML = diaryEntries.map(entry => `
+                <div class="diary-item">
+                    <div class="diary-date">${entry.date} в ${entry.time}</div>
+                    <div class="diary-trigger">Триггер: ${entry.trigger}</div>
+                    <div class="diary-status">${entry.status}</div>
+                </div>
+            `).join('');
+        }
+
+        // Биологический список в дневнике
+        function renderBioList(days) {
+            const bioContainer = document.getElementById('bio-list');
+            const milestones = [
+                { days: 0, text: "20 минут: пульс приходит в норму" },
+                { days: 1, text: "24 часа: угарный газ выведен из крови" },
+                { days: 2, text: "48 часов: возвращаются вкус и запах" },
+                { days: 3, text: "72 часа: никотин полностью покидает организм" },
+                { days: 14, text: "2 недели: улучшается кровообращение, легче дышать" },
+                { days: 30, text: "1 месяц: лёгкие начинают очищаться" },
+                { days: 90, text: "3 месяца: риск инфаркта снижается" }
+            ];
+
+            bioContainer.innerHTML = milestones.map(m => {
+                const isCompleted = days >= m.days;
+                const icon = isCompleted ? "✅" : "⏳";
+                const opacity = isCompleted ? "1" : "0.4";
+                return `<div style="opacity: ${opacity}; margin-bottom: 8px;">${icon} ${m.text}</div>`;
+            }).join('');
+        }
+
+        // --- СБРОС (ДЛЯ ТЕСТОВ) ---
+        function resetApp() {
+            if (confirm("Ты уверена, что хочешь сбросить прогресс и начать заново?")) {
+                localStorage.removeItem('misha_startDate');
+                localStorage.removeItem('misha_diary');
+                location.reload();
+            }
+        }
+    </script>
+</body>
+</html>
